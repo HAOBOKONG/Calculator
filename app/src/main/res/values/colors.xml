@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#5E35B1</color>
+    <color name="colorPrimaryDark">#4527A0</color>
+    <color name="colorAccent">#00BCD4</color>
+    <color name="buttonNumber">#FFFFFF</color>
+    <color name="buttonOperator">#FF9800</color>
+    <color name="buttonClear">#FF5252</color>
+    <color name="buttonEquals">#4CAF50</color>
+    <color name="buttonTextNumber">#212121</color>
+    <color name="buttonTextOperator">#FFFFFF</color>
+    <color name="displayBackground">#FFFFFF</color>
+    <color name="displayText">#333333</color>
+    <color name="buttonGridBackground">#FFFFFF</color>
+    <color name="backgroundGradientStart">#E1F5FE</color>
+    <color name="backgroundGradientEnd">#F3E5F5</color>
+</resources>
