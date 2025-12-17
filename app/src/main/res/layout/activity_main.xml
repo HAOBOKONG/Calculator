@@ -4,8 +4,46 @@
         xmlns:tools="http://schemas.android.com/tools"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/backgroundGradientStart"
+        android:background="@drawable/tech_background_gradient"
         tools:context=".MainActivity">
+
+    <!-- 播放器控制按钮 -->
+    <ImageButton
+        android:id="@+id/button_music_player"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginStart="8dp"
+        android:background="@drawable/tech_button_background"
+        android:src="@android:drawable/ic_media_play"
+        android:contentDescription="播放/暂停音乐"
+        android:elevation="25dp"
+        android:translationZ="20dp"
+        android:clickable="true"
+        android:focusable="true"
+        android:padding="10dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:tint="@color/playerButton" />
+
+    <!-- 音效开关按钮 -->
+    <ImageButton
+        android:id="@+id/button_sound_toggle"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginStart="64dp"
+        android:background="@drawable/tech_button_background"
+        android:src="@android:drawable/ic_lock_silent_mode_off"
+        android:contentDescription="开关按键音效"
+        android:elevation="25dp"
+        android:translationZ="20dp"
+        android:clickable="true"
+        android:focusable="true"
+        android:padding="10dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:tint="@color/playerButton" />
 
     <!-- 计算器显示区域 -->
     <TextView
@@ -29,7 +67,7 @@
         app:layout_constraintWidth_percent="0.9"
         app:layout_constraintHorizontal_bias="0.5"
         android:minHeight="80dp"
-        android:background="@color/displayBackground"
+        android:background="@drawable/tech_display_background"
         android:elevation="12dp"
         android:outlineProvider="background"
         android:translationZ="8dp" />
@@ -64,18 +102,35 @@
 
         <!-- 第一行 -->
         <Button
-            android:id="@+id/button_clear"
+            android:id="@+id/button_backspace"
             android:layout_width="0dp"
             android:layout_height="0dp"
             app:layout_row="0"
             app:layout_column="0"
             app:layout_rowWeight="1"
             android:background="@color/buttonClear"
+            android:text="⌫"
+            android:textColor="@color/buttonTextOperator"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            app:layout_columnWeight="1"
+            app:layout_gravity="fill"
+            android:stateListAnimator="@null"
+            android:minHeight="60dp"
+            android:padding="8dp" />
+
+        <Button
+            android:id="@+id/button_clear"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            app:layout_row="0"
+            app:layout_column="1"
+            app:layout_rowWeight="1"
+            android:background="@color/buttonClear"
             android:text="C"
             android:textColor="@color/buttonTextOperator"
             android:textSize="24sp"
             android:textStyle="bold"
-            app:layout_columnSpan="2"
             app:layout_columnWeight="1"
             app:layout_gravity="fill"
             android:stateListAnimator="@null"
@@ -125,7 +180,7 @@
             android:layout_height="0dp"
             app:layout_row="1"
             app:layout_column="0"
-            android:background="@color/buttonNumber"
+            android:background="@drawable/button_number_selector"
             android:text="7"
             android:textColor="@color/buttonTextNumber"
             android:textSize="24sp"
@@ -385,7 +440,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@KdualZ"
-        android:textColor="#80000000"
+        android:textColor="#80FFFFFF"
         android:textSize="12sp"
         android:alpha="0.5"
         android:elevation="16dp"

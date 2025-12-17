@@ -2,17 +2,19 @@ package com.example.jisuanji;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import android.media.MediaPlayer;
 import android.media.SoundPool;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.TextView;
 
 public class MainActivity extends AppCompatActivity {
 
     // UI组件
     private TextView display;
-    private Button buttonClear, buttonDivide, buttonMultiply, buttonSubtract, buttonAdd, buttonEquals;
+    private Button buttonBackspace, buttonClear, buttonDivide, buttonMultiply, buttonSubtract, buttonAdd, buttonEquals;
     private Button button0, button1, button2, button3, button4, button5, button6, button7, button8, button9,
             buttonDecimal;
 
@@ -28,6 +30,15 @@ public class MainActivity extends AppCompatActivity {
     private int soundId;
     private boolean isSoundLoaded = false;
 
+    // 音乐播放器
+    private MediaPlayer mediaPlayer;
+    private ImageButton buttonMusicPlayer;
+    private boolean isMusicPlaying = false;
+
+    // 音效开关
+    private ImageButton buttonSoundToggle;
+    private boolean isSoundEnabled = true;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -39,12 +50,16 @@ public class MainActivity extends AppCompatActivity {
         // 初始化音效
         initializeSound();
 
+        // 初始化音乐播放器
+        initializeMusicPlayer();
+
         // 设置按钮监听器
         setButtonListeners();
     }
 
     private void initializeUI() {
         display = findViewById(R.id.display);
+        buttonBackspace = findViewById(R.id.button_backspace);
         buttonClear = findViewById(R.id.button_clear);
         buttonDivide = findViewById(R.id.button_divide);
         buttonMultiply = findViewById(R.id.button_multiply);
@@ -62,6 +77,8 @@ public class MainActivity extends AppCompatActivity {
         button8 = findViewById(R.id.button_8);
         button9 = findViewById(R.id.button_9);
         buttonDecimal = findViewById(R.id.button_decimal);
+        buttonMusicPlayer = findViewById(R.id.button_music_player);
+        buttonSoundToggle = findViewById(R.id.button_sound_toggle);
     }
 
     private void initializeSound() {
@@ -93,6 +110,11 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void playButtonSound() {
+        // 如果音效已关闭，不播放
+        if (!isSoundEnabled) {
+            return;
+        }
+        
         try {
             // 确保音频已加载完成后再播放
             if (soundPool != null && soundId != 0 && isSoundLoaded) {
@@ -105,6 +127,70 @@ public class MainActivity extends AppCompatActivity {
                 // 1.0f: 播放速度 (1.0 = 正常速度)
                 // 使用最低优先级(0)确保立即播放，不会被其他音频阻塞
                 soundPool.play(soundId, 1.0f, 1.0f, 0, 0, 1.0f);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void initializeMusicPlayer() {
+        try {
+            mediaPlayer = MediaPlayer.create(this, R.raw.background_music);
+            if (mediaPlayer != null) {
+                mediaPlayer.setLooping(true); // 循环播放
+                mediaPlayer.setVolume(0.5f, 0.5f); // 设置音量
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        // 设置播放器按钮监听器
+        if (buttonMusicPlayer != null) {
+            buttonMusicPlayer.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    toggleMusic();
+                }
+            });
+        }
+
+        // 设置音效开关按钮监听器
+        if (buttonSoundToggle != null) {
+            buttonSoundToggle.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    toggleSound();
+                }
+            });
+        }
+    }
+
+    private void toggleSound() {
+        isSoundEnabled = !isSoundEnabled;
+        // 更新按钮图标
+        if (buttonSoundToggle != null) {
+            if (isSoundEnabled) {
+                buttonSoundToggle.setImageResource(android.R.drawable.ic_lock_silent_mode_off);
+            } else {
+                buttonSoundToggle.setImageResource(android.R.drawable.ic_lock_silent_mode);
+            }
+        }
+    }
+
+    private void toggleMusic() {
+        try {
+            if (mediaPlayer != null) {
+                if (isMusicPlaying) {
+                    // 暂停音乐
+                    mediaPlayer.pause();
+                    buttonMusicPlayer.setImageResource(android.R.drawable.ic_media_play);
+                    isMusicPlaying = false;
+                } else {
+                    // 播放音乐
+                    mediaPlayer.start();
+                    buttonMusicPlayer.setImageResource(android.R.drawable.ic_media_pause);
+                    isMusicPlaying = true;
+                }
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -161,6 +247,15 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+        // 退格按钮监听器
+        buttonBackspace.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                playButtonSound();
+                handleBackspace();
+            }
+        });
+
         // 清除按钮监听器
         buttonClear.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -210,6 +305,7 @@ public class MainActivity extends AppCompatActivity {
         operator = op;
         isNewNumber = true;
         hasDecimal = false;
+        updateDisplay(); // 更新显示，显示运算符
     }
 
     private void handleDecimalClick() {
@@ -273,10 +369,10 @@ public class MainActivity extends AppCompatActivity {
             }
 
             // 显示结果并重置状态
-            display.setText(currentNumber);
             previousNumber = "";
             operator = "";
             isNewNumber = true;
+            updateDisplay(); // 使用updateDisplay来更新显示
 
         } catch (NumberFormatException e) {
             // 处理可能的数字格式错误
@@ -291,7 +387,7 @@ public class MainActivity extends AppCompatActivity {
         operator = "";
         isNewNumber = true;
         hasDecimal = false;
-        display.setText("0");
+        updateDisplay(); // 使用updateDisplay来更新显示
     }
 
     private void resetState() {
@@ -303,10 +399,40 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void updateDisplay() {
-        if (currentNumber.isEmpty()) {
-            display.setText("0");
+        StringBuilder displayText = new StringBuilder();
+        
+        // 如果有之前的数字和运算符，显示它们
+        if (!previousNumber.isEmpty() && !operator.isEmpty()) {
+            displayText.append(previousNumber).append(" ").append(operator);
+            if (!currentNumber.isEmpty() && !isNewNumber) {
+                displayText.append(" ").append(currentNumber);
+            }
+        } else if (!currentNumber.isEmpty()) {
+            displayText.append(currentNumber);
         } else {
-            display.setText(currentNumber);
+            displayText.append("0");
+        }
+        
+        display.setText(displayText.toString());
+    }
+
+    private void handleBackspace() {
+        if (!currentNumber.isEmpty() && !isNewNumber) {
+            // 删除最后一个字符
+            currentNumber = currentNumber.substring(0, currentNumber.length() - 1);
+            // 如果删除后为空，重置状态
+            if (currentNumber.isEmpty()) {
+                currentNumber = "";
+                isNewNumber = true;
+            }
+            updateDisplay();
+        } else if (!previousNumber.isEmpty() && !operator.isEmpty() && isNewNumber) {
+            // 如果正在等待输入新数字，删除运算符
+            operator = "";
+            currentNumber = previousNumber;
+            previousNumber = "";
+            isNewNumber = false;
+            updateDisplay();
         }
     }
 
@@ -317,6 +443,27 @@ public class MainActivity extends AppCompatActivity {
         if (soundPool != null) {
             soundPool.release();
             soundPool = null;
+        }
+        // 释放 MediaPlayer 资源
+        if (mediaPlayer != null) {
+            if (mediaPlayer.isPlaying()) {
+                mediaPlayer.stop();
+            }
+            mediaPlayer.release();
+            mediaPlayer = null;
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        // 当应用进入后台时暂停音乐
+        if (mediaPlayer != null && mediaPlayer.isPlaying()) {
+            mediaPlayer.pause();
+            isMusicPlaying = false;
+            if (buttonMusicPlayer != null) {
+                buttonMusicPlayer.setImageResource(android.R.drawable.ic_media_play);
+            }
         }
     }
 }
